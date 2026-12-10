@@ -1,198 +1,273 @@
-# ============================= УВАГА! =============================
-# Цей файл містить ПРИКЛАД виконання лабораторної роботи.
-# Ваше завдання - розробити ВЛАСНУ програму згідно з вашим варіантом.
-#
-# Ви можете використовувати цей код як зразок, але не копіювати його.
-# Повністю замініть цей код своєю реалізацією.
-#
-# Ваш код повинен відповідати таким вимогам:
-# 1. Обрана предметна область згідно з вашим варіантом.
-# 2. Реалізовано всі необхідні функції:
-#    - додавання, видалення, оновлення даних
-#    - пошук та фільтрація
-#    - обчислення статистик (середнє, min/max)
-#    - групування та агрегація
-# 3. Використано map(), filter(), reduce(), сортування, зрізи.
-# 4. Реалізовано операції з множинами та словниками.
-# 5. Створено інтерактивне меню для користувача.
-# =================================================================
-
 from collections import defaultdict
 from functools import reduce
-import datetime
 
-# Приклад: Аналіз даних про продажі
-# ЗАМІНІТЬ ЦІ ДАНІ ТА ЛОГІКУ НА ВАШІ ВЛАСНІ
-
-# 1. Підготовка даних
-sales_data = [
-    {"date": "2023-01-01", "product": "Laptop", "category": "Electronics", "price": 1200, "quantity": 5},
-    {"date": "2023-01-02", "product": "Smartphone", "category": "Electronics", "price": 800, "quantity": 10},
-    {"date": "2023-01-03", "product": "T-shirt", "category": "Clothing", "price": 20, "quantity": 50},
-    {"date": "2023-01-04", "product": "Jeans", "category": "Clothing", "price": 60, "quantity": 30},
-    {"date": "2023-01-05", "product": "Keyboard", "category": "Electronics", "price": 75, "quantity": 20},
+# Початкові дані про погоду.
+# Кожен запис містить дату, температуру, опади та швидкість вітру.
+weather_data = [
+    {"date": "2026-12-01", "temperature": 4, "precipitation": 2.5, "wind": 12, "city": "Лодзь"},
+    {"date": "2026-12-02", "temperature": 2, "precipitation": 0.0, "wind": 8, "city": "Лодзь"},
+    {"date": "2026-12-03", "temperature": -1, "precipitation": 1.2, "wind": 18, "city": "Лодзь"},
+    {"date": "2026-12-04", "temperature": 3, "precipitation": 4.0, "wind": 22, "city": "Лодзь"},
+    {"date": "2026-12-05", "temperature": 6, "precipitation": 0.0, "wind": 10, "city": "Варшава"},
+    {"date": "2026-12-06", "temperature": 5, "precipitation": 3.1, "wind": 15, "city": "Варшава"},
+    {"date": "2026-12-07", "temperature": 0, "precipitation": 0.8, "wind": 25, "city": "Краків"},
+    {"date": "2026-12-08", "temperature": -2, "precipitation": 5.5, "wind": 30, "city": "Краків"},
 ]
 
-# 2. Функції для роботи з даними
-def add_sale(data, sale):
-    """Додає новий запис про продаж."""
-    data.append(sale)
-    print("Продаж додано успішно.")
 
-def remove_sale(data, index):
-    """Видаляє запис про продаж за індексом."""
+# 1. Базові операції з даними
+
+def add_weather(data, record):
+    """Додає новий запис про погоду."""
+    data.append(record)
+    print("Запис про погоду успішно додано.")
+
+
+def remove_weather(data, index):
+    """Видаляє запис за індексом."""
     if 0 <= index < len(data):
         del data[index]
-        print("Продаж видалено успішно.")
+        print("Запис успішно видалено.")
     else:
-        print("Невірний індекс.")
+        print("Помилка: запису з таким індексом немає.")
 
-def update_sale(data, index, key, value):
-    """Оновлює інформацію про продаж."""
-    if 0 <= index < len(data):
-        # Перетворення значення до відповідного типу
-        if key in ['price', 'quantity']:
-            try:
-                value = float(value) if key == 'price' else int(value)
-            except ValueError:
-                print(f"Невірний тип значення для ключа '{key}'")
-                return
+
+def update_weather(data, index, key, value):
+    """Оновлює вибране поле запису."""
+    allowed_keys = {"date", "temperature", "precipitation", "wind", "city"}
+    if not 0 <= index < len(data):
+        print("Помилка: запису з таким індексом немає.")
+        return
+    if key not in allowed_keys:
+        print("Невідоме поле.")
+        return
+    try:
+        if key == "temperature":
+            value = float(value)
+        elif key in ("precipitation", "wind"):
+            value = float(value)
         data[index][key] = value
-        print("Інформацію оновлено успішно.")
-    else:
-        print("Невірний індекс.")
+        print("Дані успішно оновлено.")
+    except ValueError:
+        print("Помилка: для числового поля потрібно ввести число.")
 
-def find_sales_by_product(data, product):
-    """Знаходить всі продажі конкретного продукту."""
-    return list(filter(lambda x: x["product"].lower() == product.lower(), data))
 
-# 3. Специфічні функції аналізу
-def calculate_total_sales(data):
-    """Обчислює загальну суму продажів."""
-    return reduce(lambda acc, sale: acc + sale["price"] * sale["quantity"], data, 0)
+def find_by_city(data, city):
+    """Повертає записи для вказаного міста."""
+    return list(filter(lambda item: item["city"].lower() == city.lower(), data))
 
-def calculate_average_price(data):
-    """Обчислює середню ціну товару."""
-    prices = [sale["price"] for sale in data]
-    return sum(prices) / len(prices) if prices else 0
 
-# 4. Вбудовані функції та методи
-def sort_sales_by_date(data):
-    """Сортує продажі за датою."""
-    return sorted(data, key=lambda x: datetime.datetime.strptime(x["date"], "%Y-%m-%d"))
+def filter_by_temperature(data, minimum, maximum):
+    """Відбирає записи з температурою у вказаному діапазоні."""
+    return list(filter(
+        lambda item: minimum <= item["temperature"] <= maximum, data
+    ))
 
-# 5. Робота з множинами та словниками
-def group_sales_by_category(data):
-    """Групує продажі за категоріями."""
-    categories = defaultdict(list)
-    for sale in data:
-        categories[sale["category"]].append(sale)
-    return dict(categories)
 
-def find_best_selling_product(data):
-    """Знаходить товар, який найкраще продається."""
+# 2. Статистичний аналіз
+
+def average_temperature(data):
+    """Обчислює середню температуру."""
+    temperatures = list(map(lambda item: item["temperature"], data))
+    return sum(temperatures) / len(temperatures) if temperatures else 0
+
+
+def temperature_extremes(data):
+    """Повертає мінімальну та максимальну температуру."""
     if not data:
-        return None
-    products = defaultdict(int)
-    for sale in data:
-        products[sale["product"]] += sale["quantity"]
-    return max(products, key=products.get)
+        return None, None
+    temperatures = [item["temperature"] for item in data]
+    return min(temperatures), max(temperatures)
 
-# 6. Інтерактивне меню
+
+def total_precipitation(data):
+    """Обчислює сумарну кількість опадів."""
+    return reduce(
+        lambda total, item: total + item["precipitation"], data, 0
+    )
+
+
+def average_wind(data):
+    """Обчислює середню швидкість вітру."""
+    winds = [item["wind"] for item in data]
+    return sum(winds) / len(winds) if winds else 0
+
+
+# 3. Групування, сортування та словники
+
+def group_by_city(data):
+    """Групує записи за містами."""
+    grouped = defaultdict(list)
+    for item in data:
+        grouped[item["city"]].append(item)
+    return dict(grouped)
+
+
+def sort_by_date(data):
+    """Повертає записи, відсортовані за датою."""
+    return sorted(data, key=lambda item: item["date"])
+
+
+def city_frequency(data):
+    """Створює словник із кількістю записів для кожного міста."""
+    frequency = {}
+    for item in data:
+        city = item["city"]
+        frequency[city] = frequency.get(city, 0) + 1
+    return frequency
+
+
+# 4. Операції з множинами
+
+def show_city_set_operations(data):
+    """Демонструє об'єднання, перетин і різницю множин міст."""
+    first_half = {item["city"] for item in data[:len(data) // 2]}
+    second_half = {item["city"] for item in data[len(data) // 2:]}
+
+    print("Міста у першій частині даних:", first_half)
+    print("Міста у другій частині даних:", second_half)
+    print("Об'єднання множин:", first_half | second_half)
+    print("Перетин множин:", first_half & second_half)
+    print("Різниця (перша мінус друга):", first_half - second_half)
+
+
+# 5. Виведення даних
+
+def print_records(data):
+    """Виводить список погодних записів."""
+    if not data:
+        print("Даних не знайдено.")
+        return
+    for index, item in enumerate(data):
+        print(
+            f"{index}: дата={item['date']}, місто={item['city']}, "
+            f"температура={item['temperature']} °C, "
+            f"опади={item['precipitation']} мм, "
+            f"вітер={item['wind']} км/год"
+        )
+
+
 def print_menu():
-    """Виводить меню опцій."""
-    print("\n==== Меню аналізу продажів (ПРИКЛАД) ====")
-    print("1. Показати всі продажі")
-    print("2. Додати новий продаж")
-    print("3. Видалити продаж")
-    print("4. Оновити інформацію про продаж")
-    print("5. Знайти продажі за назвою товару")
-    print("6. Обчислити загальну суму продажів")
-    print("7. Групувати продажі за категоріями")
-    print("8. Сортувати продажі за датою")
-    print("9. Знайти товар, який найкраще продається")
-    print("10. Обчислити середню ціну товару")
+    print("\n===== АНАЛІЗ ПОГОДИ =====")
+    print("1. Показати всі записи")
+    print("2. Додати запис")
+    print("3. Видалити запис")
+    print("4. Оновити запис")
+    print("5. Знайти записи за містом")
+    print("6. Фільтрувати за діапазоном температур")
+    print("7. Показати статистику температури")
+    print("8. Обчислити суму опадів і середню швидкість вітру")
+    print("9. Згрупувати дані за містами")
+    print("10. Відсортувати записи за датою")
+    print("11. Показати останні 3 записи (зріз списку)")
+    print("12. Показати частоту записів за містами")
+    print("13. Продемонструвати операції з множинами")
     print("0. Вийти")
 
+
+def read_number(prompt):
+    """Безпечно зчитує число з консолі."""
+    while True:
+        try:
+            return float(input(prompt).replace(",", "."))
+        except ValueError:
+            print("Введіть коректне число.")
+
+
 def main():
-    """Головна функція програми."""
-    global sales_data
     while True:
         print_menu()
-        choice = input("Оберіть опцію: ")
+        choice = input("Оберіть пункт меню: ").strip()
 
         if choice == "1":
-            if not sales_data:
-                print("Немає даних про продажі.")
-            for i, sale in enumerate(sales_data):
-                print(f"{i}: {sale}")
+            print_records(weather_data)
+
         elif choice == "2":
-            try:
-                date = input("Введіть дату (YYYY-MM-DD): ")
-                datetime.datetime.strptime(date, "%Y-%m-%d") # перевірка формату
-                product = input("Введіть назву товару: ")
-                category = input("Введіть категорію: ")
-                price = float(input("Введіть ціну: "))
-                quantity = int(input("Введіть кількість: "))
-                new_sale = {"date": date, "product": product, "category": category, "price": price, "quantity": quantity}
-                add_sale(sales_data, new_sale)
-            except ValueError:
-                print("Помилка введення. Перевірте формат дати, ціни та кількості.")
+            date = input("Дата (YYYY-MM-DD): ").strip()
+            city = input("Місто: ").strip()
+            temperature = read_number("Температура (°C): ")
+            precipitation = read_number("Опади (мм): ")
+            wind = read_number("Швидкість вітру (км/год): ")
+            add_weather(weather_data, {
+                "date": date,
+                "temperature": temperature,
+                "precipitation": precipitation,
+                "wind": wind,
+                "city": city
+            })
+
         elif choice == "3":
             try:
-                index = int(input("Введіть індекс продажу для видалення: "))
-                remove_sale(sales_data, index)
+                index = int(input("Індекс запису для видалення: "))
+                remove_weather(weather_data, index)
             except ValueError:
-                print("Невірний індекс. Введіть число.")
+                print("Індекс має бути цілим числом.")
+
         elif choice == "4":
             try:
-                index = int(input("Введіть індекс продажу для оновлення: "))
-                if not (0 <= index < len(sales_data)):
-                    print("Невірний індекс.")
-                    continue
-                key = input("Введіть ключ для оновлення (date/product/category/price/quantity): ")
-                if key not in sales_data[0]:
-                    print("Невірний ключ.")
-                    continue
-                value = input("Введіть нове значення: ")
-                update_sale(sales_data, index, key, value)
+                index = int(input("Індекс запису для оновлення: "))
+                key = input(
+                    "Поле (date/temperature/precipitation/wind/city): "
+                ).strip()
+                value = input("Нове значення: ").strip()
+                update_weather(weather_data, index, key, value)
             except ValueError:
-                print("Невірний індекс. Введіть існуючий числовий індекс.")
+                print("Індекс має бути цілим числом.")
+
         elif choice == "5":
-            product = input("Введіть назву товару для пошуку: ")
-            results = find_sales_by_product(sales_data, product)
-            if results:
-                for sale in results:
-                    print(sale)
-            else:
-                print(f"Продажі для товару '{product}' не знайдено.")
+            city = input("Введіть назву міста: ").strip()
+            print_records(find_by_city(weather_data, city))
+
         elif choice == "6":
-            total = calculate_total_sales(sales_data)
-            print(f"Загальна сума продажів: {total}")
-        elif choice == "7":
-            grouped = group_sales_by_category(sales_data)
-            for category, sales in grouped.items():
-                print(f"\nКатегорія: {category}:")
-                for sale in sales:
-                    print(f"  {sale}")
-        elif choice == "8":
-            sorted_sales = sort_sales_by_date(sales_data)
-            for sale in sorted_sales:
-                print(sale)
-        elif choice == "9":
-            best_product = find_best_selling_product(sales_data)
-            if best_product:
-                print(f"Товар, який найкраще продається: {best_product}")
+            minimum = read_number("Мінімальна температура: ")
+            maximum = read_number("Максимальна температура: ")
+            if minimum > maximum:
+                print("Мінімум не може бути більшим за максимум.")
             else:
+                print_records(filter_by_temperature(
+                    weather_data, minimum, maximum
+                ))
+
+        elif choice == "7":
+            minimum, maximum = temperature_extremes(weather_data)
+            if minimum is None:
                 print("Немає даних для аналізу.")
+            else:
+                print(f"Середня температура: {average_temperature(weather_data):.2f} °C")
+                print(f"Мінімальна температура: {minimum} °C")
+                print(f"Максимальна температура: {maximum} °C")
+
+        elif choice == "8":
+            print(f"Загальна кількість опадів: {total_precipitation(weather_data):.2f} мм")
+            print(f"Середня швидкість вітру: {average_wind(weather_data):.2f} км/год")
+
+        elif choice == "9":
+            for city, records in group_by_city(weather_data).items():
+                print(f"\n{city}:")
+                print_records(records)
+
         elif choice == "10":
-            avg_price = calculate_average_price(sales_data)
-            print(f"Середня ціна товару: {avg_price:.2f}")
+            print_records(sort_by_date(weather_data))
+
+        elif choice == "11":
+            print("Останні три записи:")
+            print_records(sort_by_date(weather_data)[-3:])
+
+        elif choice == "12":
+            print("Кількість записів за містами:")
+            for city, count in city_frequency(weather_data).items():
+                print(f"{city}: {count}")
+
+        elif choice == "13":
+            show_city_set_operations(weather_data)
+
         elif choice == "0":
-            print("Дякуємо за використання програми!")
+            print("Роботу програми завершено.")
             break
+
         else:
-            print("Невірний вибір. Спробуйте ще раз.")
+            print("Невірний пункт меню. Спробуйте ще раз.")
+
 
 if __name__ == "__main__":
     main()
